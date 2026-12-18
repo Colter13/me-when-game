@@ -238,8 +238,7 @@ function showResults(room) {
       text: e.text,
       votes,
       points: votes * POINTS_PER_VOTE,
-      // Only reveal names of captions that received votes
-      author: votes > 0 && author ? author.name : null,
+      author: author ? author.name : 'Unknown',
     };
   });
   results.sort((a, b) => b.votes - a.votes);

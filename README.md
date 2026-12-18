@@ -29,7 +29,7 @@ To play with people who aren't on your Wi-Fi, run a tunnel such as `npx localtun
    - **Caption:** everyone finishes "Me when..." for the picture. The round moves on when everyone has submitted or time runs out.
    - **Showcase:** each caption gets its own spotlight, one at a time with no names, revealed word by word.
    - **Vote:** everyone votes for their favorite (not your own). Same time limit.
-   - **Results:** vote counts, plus the names of whoever got votes. Captions with no votes stay anonymous.
+   - **Results:** every caption is shown with its author's name and vote count.
    - **Leaderboard:** current standings, then the next round starts.
 5. After the last picture, the winner is shown. Pictures are cleared, and the leader can go back to the lobby for a new game.
 

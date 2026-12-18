@@ -278,7 +278,7 @@ function resultsScreen() {
               .map(
                 (e, i) => `<div class="result ${e.votes && e.votes === top ? 'top' : ''}" style="animation-delay:${i * 0.15}s">
             <div><div class="txt">${esc(e.text)}</div>
-              ${e.author ? `<div class="who">— ${esc(e.author)}</div>` : '<div class="who anon">no votes, author stays a mystery</div>'}</div>
+              <div class="who">— ${esc(e.author)}</div></div>
             <div class="v">${e.votes} vote${e.votes === 1 ? '' : 's'}${e.points ? `<small>+${e.points}</small>` : ''}</div>
           </div>`
               )
