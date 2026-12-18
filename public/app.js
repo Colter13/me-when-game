@@ -170,7 +170,12 @@ function lobbyScreen() {
         </label>
         ${everyone ? `<p class="muted">${contributed} of ${plural(connected.length, 'player')} have added a picture.</p>` : leaderUploads}
         <p class="muted">${plural(state.imageCount, 'picture')} = ${plural(state.imageCount, 'round')}</p>
-        <button style="width:100%" data-act="start" ${state.imageCount ? '' : 'disabled'}>Everyone's in, start the game!</button>
+        ${
+          connected.length < state.minPlayers
+            ? `<p class="muted center">Waiting for ${plural(state.minPlayers - connected.length, 'more player')} (you need at least ${state.minPlayers} to play)</p>`
+            : ''
+        }
+        <button style="width:100%" data-act="start" ${state.imageCount && connected.length >= state.minPlayers ? '' : 'disabled'}>Everyone's in, start the game!</button>
       </div>`
     : `<div class="card center">
         <h2>Waiting for ${esc(leaderName())} to start the game...</h2>

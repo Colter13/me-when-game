@@ -12,6 +12,7 @@ const LEADERBOARD_MS = Number(process.env.LEADERBOARD_MS || 10000); // auto-adva
 const POINTS_PER_VOTE = 100;
 const MAX_IMAGES = 30;
 const MAX_CAPTION = 140;
+const MIN_PLAYERS = 3;
 const TIME_OPTIONS = [30, 60, 100, 120, 150]; // seconds the leader can pick from
 
 const app = express();
@@ -107,6 +108,7 @@ function stateFor(room, playerId) {
       };
     }),
     timeLimit: room.timeLimit,
+    minPlayers: MIN_PLAYERS,
     imageCount: room.images.length,
     round: room.round,
     totalRounds: room.images.length,
@@ -380,6 +382,7 @@ io.on('connection', (socket) => {
 
   socket.on('start', () => {
     if (!isLeader() || room.phase !== 'lobby') return;
+    if (connectedPlayers(room).length < MIN_PLAYERS) return err(`You need at least ${MIN_PLAYERS} players to start.`);
     if (room.images.length === 0) return err('Upload at least one picture first.');
     for (const p of room.players.values()) p.score = 0;
     if (room.pictureMode === 'everyone') room.images = shuffle(room.images);

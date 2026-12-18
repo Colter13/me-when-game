@@ -21,7 +21,7 @@ To play with people who aren't on your Wi-Fi, run a tunnel such as `npx localtun
 ## How a game works
 
 1. The first person clicks **Start a new game** and becomes the leader. They get a 4-letter code to share.
-2. Everyone else enters their name and the code.
+2. Everyone else enters their name and the code. You need at least 3 players to start.
 3. The leader picks who brings the pictures, picks the time limit, and clicks **Start**. Each picture is one round.
    - **I'll upload them:** the leader uploads all the pictures.
    - **Everyone adds one:** each player picks one picture from their camera roll. Nobody sees the others' pictures until their round, and the order is shuffled.
