@@ -63,6 +63,8 @@ function newRoom(code) {
 }
 
 const connectedPlayers = (room) => room.order.map((id) => room.players.get(id)).filter((p) => p && p.connected);
+// Connected players taking part in the match (a leader who is "just hosting" sits out)
+const activePlayers = (room) => connectedPlayers(room).filter((p) => !p.spectating);
 
 function clearTimer(room) {
   if (room.timer) clearTimeout(room.timer);
@@ -83,6 +85,7 @@ function setTimer(room, ms, fn) {
 function leaderboard(room) {
   return room.order
     .map((id) => room.players.get(id))
+    .filter((p) => !p.spectating)
     .map((p) => ({ id: p.id, name: p.name, score: p.score, connected: p.connected }))
     .sort((a, b) => b.score - a.score);
 }
@@ -103,12 +106,14 @@ function stateFor(room, playerId) {
         name: p.name,
         score: p.score,
         connected: p.connected,
+        spectating: !!p.spectating,
         contributed: room.images.some((img) => img.ownerId === id),
         submitted: room.phase === 'caption' ? room.captions.has(id) : room.phase === 'voting' ? room.votes.has(id) : false,
       };
     }),
     timeLimit: room.timeLimit,
     minPlayers: MIN_PLAYERS,
+    spectating: !!(me && me.spectating),
     imageCount: room.images.length,
     round: room.round,
     totalRounds: room.images.length,
@@ -179,7 +184,7 @@ function startRound(room) {
 
 function maybeEndCaptions(room) {
   if (room.phase !== 'caption') return;
-  const active = connectedPlayers(room);
+  const active = activePlayers(room);
   if (active.length > 0 && active.every((p) => room.captions.has(p.id))) startShowcase(room);
 }
 
@@ -209,7 +214,7 @@ function startShowcase(room) {
 }
 
 function eligibleVoters(room) {
-  return connectedPlayers(room).filter((p) => room.entries.some((e) => e.authorId !== p.id));
+  return activePlayers(room).filter((p) => room.entries.some((e) => e.authorId !== p.id));
 }
 
 function startVoting(room) {
@@ -375,13 +380,21 @@ io.on('connection', (socket) => {
     if (!isLeader()) return;
     const t = room.players.get(targetId);
     if (!t || !t.connected) return err('That player is not connected.');
+    // In the lobby, handing off also hands back your seat in the game
+    if (room.phase === 'lobby') room.players.get(playerId).spectating = false;
     room.leaderId = targetId;
+    broadcast(room);
+  });
+
+  socket.on('setLeaderPlays', (plays) => {
+    if (!isLeader() || room.phase !== 'lobby') return;
+    room.players.get(playerId).spectating = !plays;
     broadcast(room);
   });
 
   socket.on('start', () => {
     if (!isLeader() || room.phase !== 'lobby') return;
-    if (connectedPlayers(room).length < MIN_PLAYERS) return err(`You need at least ${MIN_PLAYERS} players to start.`);
+    if (activePlayers(room).length < MIN_PLAYERS) return err(`You need at least ${MIN_PLAYERS} players to start.`);
     if (room.images.length === 0) return err('Upload at least one picture first.');
     for (const p of room.players.values()) p.score = 0;
     if (room.pictureMode === 'everyone') room.images = shuffle(room.images);
@@ -391,6 +404,7 @@ io.on('connection', (socket) => {
 
   socket.on('caption', (text) => {
     if (!room || room.phase !== 'caption') return;
+    if (room.players.get(playerId).spectating) return err("You're hosting this match, so you don't caption.");
     text = String(text || '').replace(/\s+/g, ' ').trim();
     text = text.replace(/^me when\s*/i, '').slice(0, MAX_CAPTION);
     if (!text) return err('Write something!');
@@ -401,6 +415,7 @@ io.on('connection', (socket) => {
 
   socket.on('vote', (entryId) => {
     if (!room || room.phase !== 'voting') return;
+    if (room.players.get(playerId).spectating) return err("You're hosting this match, so you don't vote.");
     const entry = room.entries.find((e) => e.id === entryId);
     if (!entry) return;
     if (entry.authorId === playerId) return err("You can't vote for your own caption.");

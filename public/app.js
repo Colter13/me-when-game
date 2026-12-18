@@ -72,8 +72,10 @@ const leaderName = () => (state.players.find((p) => p.id === state.leaderId) || 
 function playerList(showStatus) {
   return `<ul class="players">${state.players
     .map((p) => {
-      const cls = [p.connected ? '' : 'off', showStatus && p.submitted ? 'done' : ''].join(' ');
+      const cls = [p.connected ? '' : 'off', showStatus && p.submitted ? 'done' : '', p.spectating ? 'host' : ''].join(' ');
       return `<li class="${cls}"><span>${esc(p.name)} ${p.id === state.leaderId ? '<span class="badge">LEADER</span>' : ''} ${
+        p.spectating ? '<span class="badge host">HOSTING</span>' : ''
+      } ${
         p.id === state.you ? '<span class="badge you">YOU</span>' : ''
       }</span>${showStatus && p.submitted ? '<span class="check">✓</span>' : ''}${
         state.phase === 'lobby' && state.pictureMode === 'everyone' ? `<span title="${p.contributed ? 'Picture added' : 'No picture yet'}">${p.contributed ? '📷' : '⏳'}</span>` : ''
@@ -129,6 +131,7 @@ function lobbyScreen() {
   const everyone = state.pictureMode === 'everyone';
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const connected = state.players.filter((p) => p.connected);
+  const playing = connected.filter((p) => !p.spectating);
   const contributed = state.players.filter((p) => p.contributed).length;
 
   // Picture section: leader uploads all, or each player adds one of their own
@@ -157,6 +160,12 @@ function lobbyScreen() {
   const leaderPanel = state.isLeader
     ? `<div class="card">
         <h3>Leader setup</h3>
+        <label>Are you playing too?</label>
+        <div class="segmented">
+          <button class="${state.spectating ? '' : 'on'}" data-act="leaderPlays" data-id="yes">I'm playing</button>
+          <button class="${state.spectating ? 'on' : ''}" data-act="leaderPlays" data-id="no">Just hosting</button>
+        </div>
+        <p class="muted small">${state.spectating ? "You'll run the game and see everything, but won't caption, vote or score." : 'You caption and vote like everyone else.'}</p>
         <label>Who brings the pictures?</label>
         <div class="segmented">
           <button class="${everyone ? '' : 'on'}" data-act="mode" data-id="leader">I'll upload them</button>
@@ -171,11 +180,11 @@ function lobbyScreen() {
         ${everyone ? `<p class="muted">${contributed} of ${plural(connected.length, 'player')} have added a picture.</p>` : leaderUploads}
         <p class="muted">${plural(state.imageCount, 'picture')} = ${plural(state.imageCount, 'round')}</p>
         ${
-          connected.length < state.minPlayers
-            ? `<p class="muted center">Waiting for ${plural(state.minPlayers - connected.length, 'more player')} (you need at least ${state.minPlayers} to play)</p>`
+          playing.length < state.minPlayers
+            ? `<p class="muted center">Waiting for ${plural(state.minPlayers - playing.length, 'more player')} (you need at least ${state.minPlayers} to play)</p>`
             : ''
         }
-        <button style="width:100%" data-act="start" ${state.imageCount && connected.length >= state.minPlayers ? '' : 'disabled'}>Everyone's in, start the game!</button>
+        <button style="width:100%" data-act="start" ${state.imageCount && playing.length >= state.minPlayers ? '' : 'disabled'}>Everyone's in, start the game!</button>
       </div>`
     : `<div class="card center">
         <h2>Waiting for ${esc(leaderName())} to start the game...</h2>
@@ -197,12 +206,15 @@ function captionScreen() {
     draftRound = state.round;
   }
   const mine = state.myCaption;
-  const waiting = state.players.filter((p) => p.connected && !p.submitted).length;
+  const waiting = state.players.filter((p) => p.connected && !p.spectating && !p.submitted).length;
   return `<div class="card">
       <div class="row" style="justify-content:space-between">${roundLabel()}${timerHtml()}</div>
       <img class="picture" src="${state.image}" alt="Round picture" style="margin-top:10px" />
     </div>
-    <div class="card stack">
+    ${
+      state.spectating
+        ? `<div class="card center"><h2>You're hosting this one</h2><p class="muted">Waiting on ${waiting} player${waiting === 1 ? '' : 's'} to finish their captions...</p></div>`
+        : `<div class="card stack">
       ${
         mine
           ? `<div class="center"><h2>Submitted! ✓</h2><p class="bigCaption" style="padding:10px;font-size:24px">${esc(mine)}</p>
@@ -214,7 +226,8 @@ function captionScreen() {
         <input type="text" id="caption" maxlength="140" placeholder="...you finish the whole bag of chips" autocomplete="off" value="${esc(draft)}" />
       </div>
       <button style="width:100%" data-act="submitCaption">${mine ? 'Update caption' : 'Submit'}</button>
-    </div>
+    </div>`
+    }
     <div class="card"><h3>Who's done</h3>${playerList(true)}${leaderControls('Skip timer ⏭')}</div>`;
 }
 
@@ -251,10 +264,10 @@ function votingScreen() {
       <img class="picture" src="${state.image}" alt="Round picture" style="margin-top:10px;max-height:34vh" />
     </div>
     <div class="card">
-      <h2>${voted ? 'Vote locked in! (tap another to change)' : 'Vote for your favorite!'}</h2>
+      <h2>${state.spectating ? 'Players are voting...' : voted ? 'Vote locked in! (tap another to change)' : 'Vote for your favorite!'}</h2>
       <div class="choices">${state.entries
         .map(
-          (e) => `<button class="choice ${state.myVote === e.id ? 'picked' : ''} ${e.mine ? 'mine' : ''}" data-act="vote" data-id="${esc(e.id)}" ${
+          (e) => `<button class="choice ${state.myVote === e.id ? 'picked' : ''} ${e.mine ? 'mine' : ''}" data-act="${state.spectating ? '' : 'vote'}" data-id="${esc(e.id)}" ${
             e.mine ? 'disabled' : ''
           }>${esc(e.text)}${e.mine ? '<small>Your caption</small>' : ''}</button>`
         )
@@ -396,6 +409,7 @@ $app.addEventListener('click', (e) => {
     case 'pick': return document.getElementById('files').click();
     case 'rmImg': return socket.emit('removeImage', id);
     case 'mode': return socket.emit('setPictureMode', id);
+    case 'leaderPlays': return socket.emit('setLeaderPlays', id === 'yes');
     case 'start': return socket.emit('start');
     case 'makeLeader': return socket.emit('transferLeader', id);
     case 'submitCaption': return submitCaption();

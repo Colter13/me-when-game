@@ -142,3 +142,6 @@ input, select { font-family: inherit; }
 .segmented button.on { background: var(--oxblood); color: #fff; }
 p.small { font-size: 13px; margin: 4px 0 14px; }
 label { display: block; font-weight: 600; }
+
+.badge.host { background: var(--apricot); color: var(--shadow); }
+.choice:disabled { cursor: default; }

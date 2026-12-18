@@ -36,6 +36,7 @@ To play with people who aren't on your Wi-Fi, run a tunnel such as `npx localtun
 ### Leader powers
 
 - Choose who brings the pictures, upload and remove pictures, and set the time limit (lobby).
+- Choose **I'm playing** or **Just hosting** (lobby). A hosting leader runs the game and sees everything but doesn't caption, vote or appear on the leaderboard, and doesn't count toward the 3-player minimum.
 - Hand the leader role to someone else at any time ("Make leader" in the lobby, or the "Hand off leader to..." menu during the game).
 - Skip ahead in any phase (skip the timer, end voting, etc.).
 - If the leader disconnects for more than 5 seconds, leadership passes to the next connected player automatically.
