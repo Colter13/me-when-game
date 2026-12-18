@@ -1,0 +1,145 @@
+* { box-sizing: border-box; }
+/* Fonts (self-hosted so the game works without internet): Lilita One for headings, Nunito for text. Both SIL Open Font License. */
+@font-face { font-family: "Lilita One"; src: url("fonts/lilita-one.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/nunito-italic.woff2") format("woff2"); font-weight: 200 1000; font-style: italic; font-display: swap; }
+
+:root {
+  /* Palette: Shadow Grey, Oxblood, Floral White, Apricot Cream, Space Indigo */
+  --shadow: #1E1E24;
+  --oxblood: #92140C;
+  --floral: #FFF8F0;
+  --apricot: #FFCF99;
+  --indigo: #111D4A;
+  --bg: var(--shadow);
+  --card: var(--floral);
+  --card2: #FCEAD4; /* light tint of Apricot Cream */
+  --accent: var(--oxblood);
+  --accent2: var(--apricot);
+  --good: var(--indigo);
+  --text: var(--shadow);
+  --muted: #5B5B68;
+  --display: "Lilita One", "Nunito", system-ui, sans-serif;
+}
+html { margin: 0; background: var(--bg); min-height: 100%; }
+body { margin: 0; background: radial-gradient(circle at top, var(--indigo), var(--bg) 70%) no-repeat; color: var(--text);
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100%; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; gap: 12px; flex-wrap: wrap; }
+.logo { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -1px; transform: rotate(-2deg); }
+.logo { color: var(--floral); }
+.logo span { color: var(--apricot); }
+#roomInfo { color: var(--floral); font-weight: 600; }
+#roomInfo b { color: var(--apricot); letter-spacing: 3px; font-size: 20px; }
+main { max-width: 900px; margin: 0 auto; padding: 8px 16px 60px; }
+.card { background: var(--card); border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+h2 { margin: 0 0 12px; }
+h3 { margin: 0 0 10px; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+input[type=text], select {
+  width: 100%; padding: 14px; border-radius: 12px; border: 2px solid transparent; background: var(--card2);
+  color: var(--text); font-size: 18px; outline: none;
+}
+input[type=text]:focus, select:focus { border-color: var(--accent); }
+::placeholder { color: var(--muted); opacity: .7; }
+button {
+  padding: 14px 22px; border-radius: 12px; border: none; background: var(--accent); color: #fff;
+  font-weight: 800; font-size: 17px; cursor: pointer; transition: transform .08s;
+}
+button:hover { transform: translateY(-1px); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+button.secondary { background: var(--apricot); color: var(--text); }
+button.pink { background: var(--indigo); color: #fff; }
+button.small { padding: 6px 12px; font-size: 13px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row > .grow { flex: 1; min-width: 160px; }
+.stack > * + * { margin-top: 12px; }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.or { text-align: center; color: var(--muted); margin: 14px 0; font-weight: 700; }
+
+.players { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.players li { background: var(--card2); padding: 10px 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.players li.off { opacity: .45; }
+.players li.done { outline: 2px solid var(--good); }
+.badge { font-size: 11px; background: var(--accent); color: #fff; border-radius: 6px; padding: 2px 6px; font-weight: 800; }
+.badge.you { background: var(--indigo); color: #fff; }
+.check { color: var(--good); font-weight: 900; }
+
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 12px; }
+.thumbs .t { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--card2); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs .t button { position: absolute; top: 4px; right: 4px; padding: 2px 8px; font-size: 14px; background: rgba(30,30,36,.8); color: #fff; }
+.thumbs .t .n { position: absolute; bottom: 4px; left: 6px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; }
+
+.picture { width: 100%; max-height: 52vh; object-fit: contain; border-radius: 14px; background: var(--card2); display: block; }
+.roundLabel { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; }
+.timer { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.timer.low { color: var(--accent); animation: pulse .6s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.12); } }
+.prefix { font-weight: 900; font-size: 22px; color: var(--accent); white-space: nowrap; }
+.captionInput { display: flex; align-items: center; gap: 10px; background: var(--card2); border-radius: 12px; padding: 0 0 0 14px; }
+.captionInput input { background: transparent; }
+.bigCaption { font-size: clamp(26px, 5vw, 42px); font-weight: 900; text-align: center; padding: 30px 10px; line-height: 1.2; animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.dots { display: flex; justify-content: center; gap: 6px; }
+.dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--card2); }
+.dots span.on { background: var(--accent); }
+
+.choices { display: grid; gap: 10px; }
+.choice { text-align: left; background: var(--card2); color: var(--text); font-weight: 700; font-size: 19px; padding: 16px; border: 3px solid transparent; }
+.choice.picked { border-color: var(--accent); background: var(--apricot); }
+.choice.mine { opacity: .5; }
+.choice small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+.result { background: var(--card2); border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center; animation: pop .35s ease-out both; }
+.result .txt { font-weight: 800; font-size: 19px; }
+.result .who { color: var(--accent); font-weight: 700; margin-top: 4px; }
+.result .who.anon { color: var(--muted); font-style: italic; font-weight: 500; }
+.result .v { text-align: right; white-space: nowrap; font-weight: 900; font-size: 22px; }
+.result .v small { display: block; font-size: 12px; color: var(--good); }
+.result.top { outline: 3px solid var(--accent); }
+
+.lb { list-style: none; padding: 0; margin: 0; }
+.lb li { display: flex; align-items: center; gap: 14px; background: var(--card2); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; font-size: 20px; font-weight: 800; animation: pop .35s ease-out both; }
+.lb .rank { width: 36px; color: var(--muted); }
+.lb .name { flex: 1; }
+.lb .pts { color: var(--accent); }
+.lb li.first { background: linear-gradient(90deg, var(--apricot), var(--card2)); }
+.leaderBar { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--oxblood); color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.45); z-index: 10; }
+.hidden { display: none; }
+.winner { font-size: 40px; font-weight: 900; color: var(--accent); }
+
+/* Display font for headings, big moments and buttons */
+.logo, h2, .bigCaption, .winner, .timer, .prefix, .roundLabel, button, .lb li, .result .v, #roomInfo b {
+  font-family: var(--display); font-weight: 400; letter-spacing: .5px;
+}
+input, select { font-family: inherit; }
+.logo { font-size: 32px; letter-spacing: 0; }
+.choice { font-family: "Nunito", sans-serif; font-weight: 800; }
+
+/* Caption spotlight: each caption gets its own moment */
+.spotlight { background: var(--indigo); color: var(--floral); border-radius: 22px; padding: 22px; margin-bottom: 16px;
+  box-shadow: 0 0 0 3px var(--apricot), 0 20px 60px rgba(0,0,0,.55); text-align: center; animation: pop .4s ease-out; }
+.spotlight .roundLabel { color: var(--apricot); }
+.spotlight .count { font-family: var(--display); color: var(--apricot); font-size: 20px; }
+.spotlight .picture { max-height: 30vh; margin: 12px auto 0; background: rgba(255,255,255,.06); }
+.spotCaption { font-family: var(--display); font-size: clamp(38px, 9vw, 62px); line-height: 1.15; padding: 28px 6px 22px; }
+.spotCaption .me { display: block; color: var(--apricot); font-size: .6em; margin-bottom: 6px; animation: pop .4s ease-out both; }
+.spotCaption .w { display: inline-block; opacity: 0; animation: wordIn .35s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes wordIn { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: 1; transform: none; } }
+.progress { height: 6px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
+.progress div { height: 100%; width: 100%; background: var(--apricot); transform-origin: left; animation: drain linear forwards; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.spotlight .skipBtn { margin-top: 16px; background: transparent; color: var(--apricot); border: 2px solid rgba(255,207,153,.4); }
+.spotlight.intro { padding: 60px 22px; }
+.introTitle { font-family: var(--display); font-size: clamp(34px, 7vw, 54px); color: var(--apricot); margin: 18px 0 10px; animation: pop .5s ease-out; }
+.spotlight.intro p { color: var(--floral); opacity: .8; font-size: 18px; }
+
+/* Leader's picture-mode toggle */
+.segmented { display: flex; gap: 6px; background: var(--card2); padding: 5px; border-radius: 14px; margin: 6px 0 4px; }
+.segmented button { flex: 1; background: transparent; color: var(--text); padding: 11px 8px; font-size: 15px; }
+.segmented button.on { background: var(--oxblood); color: #fff; }
+p.small { font-size: 13px; margin: 4px 0 14px; }
+label { display: block; font-weight: 600; }

@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: me-when-game
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
