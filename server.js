@@ -327,26 +327,31 @@ io.on('connection', (socket) => {
   const newImage = (dataUrl) => ({ id: Math.random().toString(36).slice(2), dataUrl, ownerId: playerId });
   const isImage = (d) => typeof d === 'string' && d.startsWith('data:image/');
 
-  socket.on('addImages', (dataUrls) => {
-    if (!room || room.phase !== 'lobby') return;
+  // Replies through `ack` so the uploader knows the picture really arrived
+  socket.on('addImages', (dataUrls, ack) => {
+    const reply = typeof ack === 'function' ? ack : () => {};
+    if (!room) return reply({ ok: false, retry: true }); // not (re)joined yet
+    if (room.phase !== 'lobby') return reply({ ok: false, error: 'The game has already started.' });
     if (room.pictureMode === 'everyone') {
       // One picture per player: a new upload replaces your old one
       const d = [].concat(dataUrls || []).find(isImage);
-      if (!d) return;
+      if (!d) return reply({ ok: false, error: "That file isn't a picture." });
       room.images = room.images.filter((img) => img.ownerId !== playerId);
       room.images.push(newImage(d));
-      return broadcast(room);
+      broadcast(room);
+      return reply({ ok: true });
     }
-    if (!isLeader()) return;
+    if (!isLeader()) return reply({ ok: false, error: 'Only the leader can upload pictures.' });
     for (const d of [].concat(dataUrls || [])) {
       if (!isImage(d)) continue;
       if (room.images.length >= MAX_IMAGES) {
-        err(`Max ${MAX_IMAGES} pictures.`);
-        break;
+        broadcast(room);
+        return reply({ ok: false, error: `Max ${MAX_IMAGES} pictures.` });
       }
       room.images.push(newImage(d));
     }
     broadcast(room);
+    reply({ ok: true });
   });
 
   socket.on('removeImage', (id) => {

@@ -31,7 +31,9 @@ socket.on('connect', () => {
   const code = sessionStorage.getItem('mw_code');
   if (code) socket.emit('join', { code, playerId, name: localStorage.getItem('mw_name') || '' });
 });
+let joinedSid = null; // socket id the server has attached to our game
 socket.on('joined', ({ code }) => {
+  joinedSid = socket.id;
   sessionStorage.setItem('mw_code', code);
   const url = new URL(location.href);
   url.searchParams.set('code', code);
@@ -145,13 +147,11 @@ function lobbyScreen() {
   }</button>
         ${state.myPicture ? '<button class="secondary" data-act="rmImg">Remove</button>' : ''}
       </div>
-      <input type="file" id="files" accept="image/*" hidden />
     </div>`;
 
   const leaderUploads = `
         <div class="row" style="margin-top:14px">
           <label class="grow"><button class="secondary" style="width:100%" data-act="pick" ${uploading ? 'disabled' : ''}>${uploading ? 'Uploading...' : '📷 Upload pictures'}</button></label>
-          <input type="file" id="files" accept="image/*" multiple hidden />
         </div>
         <div class="thumbs">${(state.thumbs || [])
           .map((t, i) => `<div class="t"><img src="${t.dataUrl}" alt="" /><span class="n">${i + 1}</span><button data-act="rmImg" data-id="${esc(t.id)}">✕</button></div>`)
@@ -390,7 +390,6 @@ $app.addEventListener('keydown', (e) => {
 
 $app.addEventListener('change', (e) => {
   if (e.target.id === 'timeLimit') socket.emit('setTimeLimit', Number(e.target.value));
-  if (e.target.id === 'files') uploadFiles(e.target.files);
   if (e.target.id === 'handoff' && e.target.value) {
     const p = state.players.find((x) => x.id === e.target.value);
     if (confirm(`Make ${p ? p.name : 'them'} the leader?`)) socket.emit('transferLeader', e.target.value);
@@ -406,7 +405,7 @@ $app.addEventListener('click', (e) => {
   switch (act) {
     case 'create': return join('create');
     case 'join': return join('join');
-    case 'pick': return document.getElementById('files').click();
+    case 'pick': return pickFiles();
     case 'rmImg': return socket.emit('removeImage', id);
     case 'mode': return socket.emit('setPictureMode', id);
     case 'leaderPlays': return socket.emit('setLeaderPlays', id === 'yes');
@@ -462,18 +461,68 @@ function resizeImage(file, maxSide = 1280) {
   });
 }
 
+// The file picker lives outside the re-rendered page, so a lobby update while
+// the phone's photo picker is open can't throw away the chosen picture.
+const $files = document.getElementById('files');
+function pickFiles() {
+  $files.multiple = !(state && state.pictureMode === 'everyone');
+  $files.value = '';
+  $files.click();
+}
+$files.addEventListener('change', () => {
+  const files = [...$files.files];
+  $files.value = '';
+  uploadFiles(files);
+});
+
+// Wait until we're connected AND the server has put us back in the game
+// (phones often drop the connection while the photo picker is open).
+function waitUntilJoined(maxMs = 20000) {
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const check = () => {
+      if (socket.connected && joinedSid === socket.id) return resolve(true);
+      if (Date.now() - start > maxMs) return resolve(false);
+      setTimeout(check, 200);
+    };
+    check();
+  });
+}
+
+async function sendPicture(dataUrl) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    if (!(await waitUntilJoined())) continue;
+    try {
+      const res = await socket.timeout(30000).emitWithAck('addImages', [dataUrl]);
+      if (res && res.ok) return true;
+      if (res && res.error) {
+        toast(res.error);
+        return false;
+      }
+    } catch (_) {
+      // no reply in time: try again
+    }
+    await new Promise((r) => setTimeout(r, 800));
+  }
+  toast("Couldn't upload that picture. Check your connection and try again.");
+  return false;
+}
+
 async function uploadFiles(fileList) {
-  let files = [...fileList].filter((f) => f.type.startsWith('image/'));
+  // Some phones report an empty type for photos, so only skip files that are clearly not images
+  let files = [...fileList].filter((f) => !f.type || f.type.startsWith('image/'));
   if (!files.length) return;
   if (state && state.pictureMode === 'everyone') files = files.slice(0, 1); // one picture each
   uploading = true;
   render();
+  let done = 0;
   for (const f of files) {
     const d = await resizeImage(f);
-    if (d) socket.emit('addImages', [d]);
+    if (d && (await sendPicture(d))) done++;
   }
   uploading = false;
   render();
+  if (files.length > 1 && done < files.length) toast(`Uploaded ${done} of ${files.length} pictures.`);
 }
 
 render();
