@@ -145,3 +145,42 @@ label { display: block; font-weight: 600; }
 
 .badge.host { background: var(--apricot); color: var(--shadow); }
 .choice:disabled { cursor: default; }
+
+/* ---------- Big-screen display for a hosting leader ---------- */
+.joinBanner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  background: var(--oxblood); color: var(--floral); border-radius: 18px; padding: 18px 24px; margin-bottom: 16px;
+  font-family: var(--display); font-size: clamp(20px, 3vw, 34px); }
+.joinBanner b { color: var(--apricot); font-weight: 400; }
+.joinBanner .code { letter-spacing: 6px; font-size: 1.4em; }
+.bigCount { font-family: var(--display); font-size: clamp(64px, 12vw, 140px); line-height: 1; color: var(--oxblood); }
+.bigCount span { color: var(--muted); font-size: .5em; }
+
+@media (min-width: 900px) {
+  body.display main { max-width: 1400px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+  body.display main > .card { margin-bottom: 0; }
+  /* Keep the picture big on the left; stack everything else on the right */
+  body.display main { grid-auto-flow: dense; }
+  body.display main > .card:not(:first-child):last-child { grid-column: 2; }
+  body.display[data-phase="caption"] main > .card:first-child,
+  body.display[data-phase="voting"] main > .card:first-child,
+  body.display[data-phase="results"] main > .card:first-child { grid-row: span 3; }
+  body.display .joinBanner, body.display .spotlight { grid-column: 1 / -1; margin-bottom: 0; }
+  body.display .picture { max-height: 68vh !important; }
+  body.display .timer { font-size: 48px; }
+  body.display h2 { font-size: 32px; }
+  body.display .choice { font-size: 26px; padding: 20px; }
+  body.display .result .txt { font-size: 26px; }
+  body.display .result .who { font-size: 20px; }
+  body.display .lb li { font-size: 28px; padding: 16px 22px; }
+  /* Spotlight fills the screen: picture beside the caption */
+  body.display .spotlight { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head head" "pic cap" "bar bar" "skip skip"; column-gap: 28px; align-items: center; text-align: left; padding: 28px; }
+  body.display .spotlight > .row { grid-area: head; }
+  body.display .spotlight .picture { grid-area: pic; max-height: 62vh !important; margin: 12px 0; }
+  body.display .spotlight .spotCaption { grid-area: cap; font-size: clamp(44px, 4.6vw, 84px); }
+  body.display .spotlight .progress { grid-area: bar; }
+  body.display .spotlight .skipBtn { grid-area: skip; justify-self: center; }
+  body.display .spotlight.intro { display: block; text-align: center; padding: 120px 28px; }
+  body.display .spotlight.intro .introTitle { font-size: 80px; }
+  /* Leaderboard and game over: one wide column */
+  body.display[data-phase="leaderboard"] main, body.display[data-phase="gameover"] main { grid-template-columns: 1fr; max-width: 1000px; }
+}

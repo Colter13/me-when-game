@@ -193,7 +193,10 @@ function lobbyScreen() {
         } · ${state.timeLimit}s time limit</p>
       </div>`;
 
-  return `<div class="card">
+  const joinBanner = state.spectating
+    ? `<div class="joinBanner"><span>Join at <b>${esc(location.host)}</b></span><span>Code <b class="code">${esc(state.code)}</b></span></div>`
+    : '';
+  return `${joinBanner}<div class="card">
       <h3>Players (${connected.length})</h3>
       ${playerList(false)}
       <p class="muted" style="margin-bottom:0">Friends join at <b>${esc(location.origin)}</b> with code <b>${esc(state.code)}</b></p>
@@ -213,7 +216,13 @@ function captionScreen() {
     </div>
     ${
       state.spectating
-        ? `<div class="card center"><h2>You're hosting this one</h2><p class="muted">Waiting on ${waiting} player${waiting === 1 ? '' : 's'} to finish their captions...</p></div>`
+        ? (() => {
+            const players = state.players.filter((p) => p.connected && !p.spectating);
+            const done = players.length - waiting;
+            return `<div class="card center hostStatus"><h3>Write your captions on your phones!</h3>
+              <div class="bigCount">${done}<span>/${players.length}</span></div>
+              <p class="muted">captions in</p></div>`;
+          })()
         : `<div class="card stack">
       ${
         mine
@@ -346,6 +355,8 @@ function render() {
   const focusId = active && active.id;
   const sel = active && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
 
+  // A hosting leader's screen becomes the big shared display (TV / laptop)
+  document.body.classList.toggle('display', !!(state && state.spectating));
   if (!state) {
     $room.innerHTML = '';
     $app.innerHTML = homeScreen();
@@ -360,7 +371,10 @@ function render() {
       leaderboard: leaderboardScreen,
       gameover: gameoverScreen,
     };
+    const newPhase = document.body.dataset.phase !== state.phase;
     $app.innerHTML = screens[state.phase]();
+    document.body.dataset.phase = state.phase;
+    if (newPhase) window.scrollTo(0, 0); // start each new screen at the top
   }
 
   if (focusId) {
