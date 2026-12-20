@@ -184,3 +184,6 @@ label { display: block; font-weight: 600; }
   /* Leaderboard and game over: one wide column */
   body.display[data-phase="leaderboard"] main, body.display[data-phase="gameover"] main { grid-template-columns: 1fr; max-width: 1000px; }
 }
+
+.credit { text-align: center; font-size: 12px; color: var(--floral); opacity: .55; padding: 0 16px 24px; }
+.musicBtn { margin-right: 12px; background: rgba(255,248,240,.12); color: var(--floral); font-family: "Nunito", sans-serif; font-weight: 700; }

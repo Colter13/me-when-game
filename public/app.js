@@ -344,8 +344,33 @@ function gameoverScreen() {
 }
 
 // ---------- Render ----------
+// ---------- Background music (plays on the leader's screen only) ----------
+const MUSIC_URL = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Vibing%20Over%20Venus.mp3';
+const music = new Audio(MUSIC_URL);
+music.loop = true;
+music.preload = 'none';
+let musicOn = localStorage.getItem('mw_music') !== 'off';
+function updateMusic() {
+  const shouldPlay = !!(state && state.isLeader && musicOn);
+  // Turn it down while captions are in the spotlight
+  music.volume = state && state.phase === 'showcase' ? 0.18 : 0.35;
+  if (shouldPlay && music.paused) music.play().catch(() => {}); // browsers wait for a tap before playing
+  else if (!shouldPlay && !music.paused) music.pause();
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act="music"]');
+  if (btn) {
+    musicOn = !musicOn;
+    localStorage.setItem('mw_music', musicOn ? 'on' : 'off');
+    btn.textContent = musicOn ? '🎵 Music on' : '🔇 Music off';
+    render();
+  }
+  updateMusic();
+});
+
 let lastShowKey = null;
 function render() {
+  updateMusic();
   // Don't restart the caption spotlight animation when something unrelated updates
   const showKey = state && state.phase === 'showcase' ? `${state.round}:${state.showIndex}` : null;
   if (showKey && showKey === lastShowKey) return;
@@ -361,7 +386,9 @@ function render() {
     $room.innerHTML = '';
     $app.innerHTML = homeScreen();
   } else {
-    $room.innerHTML = `Code <b>${esc(state.code)}</b> · ${esc(me() ? me().name : '')}`;
+    $room.innerHTML = `${
+      state.isLeader ? `<button class="small musicBtn" data-act="music">${musicOn ? '🎵 Music on' : '🔇 Music off'}</button>` : ''
+    }Code <b>${esc(state.code)}</b> · ${esc(me() ? me().name : '')}`;
     const screens = {
       lobby: lobbyScreen,
       caption: captionScreen,

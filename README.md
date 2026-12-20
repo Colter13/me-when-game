@@ -43,6 +43,12 @@ To play with people who aren't on your Wi-Fi, run a tunnel such as `npx localtun
 
 Refreshing the page puts you back in your game.
 
+## Music
+
+The leader's screen plays "Vibing Over Venus" on a loop (quieter during the caption spotlight). The leader can turn it on or off with the music button at the top; the choice is remembered. Browsers only start audio after a tap, so it begins on the leader's first click.
+
+Music: "Vibing Over Venus" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0. The credit is shown at the bottom of every page.
+
 ## Settings
 
 Environment variables (optional):
