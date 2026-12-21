@@ -146,6 +146,8 @@ label { display: block; font-weight: 600; }
 .badge.host { background: var(--apricot); color: var(--shadow); }
 .choice:disabled { cursor: default; }
 
+.resultsList { display: grid; gap: 12px; }
+
 /* ---------- Big-screen display for a hosting leader ---------- */
 .joinBanner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
   background: var(--oxblood); color: var(--floral); border-radius: 18px; padding: 18px 24px; margin-bottom: 16px;
@@ -155,35 +157,57 @@ label { display: block; font-weight: 600; }
 .bigCount { font-family: var(--display); font-size: clamp(64px, 12vw, 140px); line-height: 1; color: var(--oxblood); }
 .bigCount span { color: var(--muted); font-size: .5em; }
 
-@media (min-width: 900px) {
-  body.display main { max-width: 1400px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
-  body.display main > .card { margin-bottom: 0; }
-  /* Keep the picture big on the left; stack everything else on the right */
-  body.display main { grid-auto-flow: dense; }
-  body.display main > .card:not(:first-child):last-child { grid-column: 2; }
-  body.display[data-phase="caption"] main > .card:first-child,
-  body.display[data-phase="voting"] main > .card:first-child,
-  body.display[data-phase="results"] main > .card:first-child { grid-row: span 3; }
-  body.display .joinBanner, body.display .spotlight { grid-column: 1 / -1; margin-bottom: 0; }
-  body.display .picture { max-height: 68vh !important; }
-  body.display .timer { font-size: 48px; }
-  body.display h2 { font-size: 32px; }
-  body.display .choice { font-size: 26px; padding: 20px; }
-  body.display .result .txt { font-size: 26px; }
-  body.display .result .who { font-size: 20px; }
-  body.display .lb li { font-size: 28px; padding: 16px 22px; }
-  /* Spotlight fills the screen: picture beside the caption */
-  body.display .spotlight { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head head" "pic cap" "bar bar" "skip skip"; column-gap: 28px; align-items: center; text-align: left; padding: 28px; }
+/* On a laptop/TV the display fits in one window: no scrolling to find the answers */
+@media (min-width: 700px) {
+  body.display main { max-width: 1500px; }
+  body.display .joinBanner { margin-bottom: 16px; }
+  body.display.fit { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  body.display.fit header { flex: none; padding-top: 8px; padding-bottom: 8px; }
+  body.display.fit main { flex: 1; min-height: 0; width: 100%; padding-bottom: 8px; }
+  body.display.fit .credit { flex: none; padding: 2px 16px 8px; }
+
+  /* Picture on the left, everything else stacked on the right */
+  body.display.split main { display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: minmax(0, 1fr); gap: 16px; }
+  body.display.split main > .card:first-child { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+  body.display.split main > .card:first-child .picture { flex: 1; min-height: 0; max-height: none !important; width: 100%; object-fit: contain; }
+  body.display .side { --fs: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+  body.display .side > .card { margin: 0; padding: clamp(12px, 2vh, 20px); }
+  body.display .side .stack > * + * { margin-top: clamp(6px, 1.2vh, 12px); }
+  body.display .timer { font-size: clamp(28px, 5vh, 48px); }
+  body.display h2 { font-size: clamp(20px, 3.4vh, 32px); margin-bottom: clamp(6px, 1.2vh, 12px); }
+  body.display .choices { gap: clamp(6px, 1vh, 10px); }
+  body.display .choice { font-size: calc(clamp(15px, 2.6vh, 26px) * var(--fs)); padding: calc(clamp(8px, 1.5vh, 18px) * var(--fs)) 14px; }
+  body.display .choices.many, body.display .resultsList.many { display: grid; grid-template-columns: 1fr 1fr; }
+  body.display .resultsList { display: grid; gap: clamp(6px, 1vh, 10px); }
+  body.display .result { padding: calc(clamp(8px, 1.4vh, 14px) * var(--fs)) 14px; }
+  body.display .result .txt { font-size: calc(clamp(15px, 2.6vh, 26px) * var(--fs)); }
+  body.display .result .who { font-size: calc(clamp(13px, 2vh, 20px) * var(--fs)); margin-top: 2px; }
+  body.display .result .v { font-size: calc(clamp(16px, 2.6vh, 24px) * var(--fs)); }
+  body.display .side .players li { padding: calc(6px * var(--fs)) 10px; font-size: calc(16px * var(--fs)); }
+  body.display .side h3 { margin-bottom: 6px; }
+  body.display .side .leaderBar { margin-top: 8px; }
+  body.display .bigCount { font-size: clamp(56px, 16vh, 150px); }
+
+  /* Caption spotlight: picture beside the caption, filling the window */
+  body.display.fit[data-phase="showcase"] main { display: flex; flex-direction: column; }
+  body.display .spotlight { flex: 1; min-height: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "head head" "pic cap" "bar bar" "skip skip";
+    column-gap: 28px; align-items: center; text-align: left; padding: clamp(16px, 3vh, 28px); }
   body.display .spotlight > .row { grid-area: head; }
-  body.display .spotlight .picture { grid-area: pic; max-height: 62vh !important; margin: 12px 0; }
-  body.display .spotlight .spotCaption { grid-area: cap; font-size: clamp(44px, 4.6vw, 84px); }
-  body.display .spotlight .progress { grid-area: bar; }
-  body.display .spotlight .skipBtn { grid-area: skip; justify-self: center; }
-  body.display .spotlight.intro { display: block; text-align: center; padding: 120px 28px; }
-  body.display .spotlight.intro .introTitle { font-size: 80px; }
-  /* Leaderboard and game over: one wide column */
-  body.display[data-phase="leaderboard"] main, body.display[data-phase="gameover"] main { grid-template-columns: 1fr; max-width: 1000px; }
+  body.display .spotlight .picture { grid-area: pic; height: 100%; max-height: 100% !important; width: 100%; object-fit: contain; margin: 12px 0; }
+  body.display .spotlight .spotCaption { grid-area: cap; font-size: clamp(36px, min(4.6vw, 8vh), 84px); }
+  body.display .spotlight .progress { grid-area: bar; margin-top: 8px; }
+  body.display .spotlight .skipBtn { grid-area: skip; justify-self: center; margin-top: 10px; }
+  body.display .spotlight.intro { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  body.display .spotlight.intro .introTitle { font-size: clamp(44px, 10vh, 84px); }
+
+  /* Leaderboard and game over: one centered column that shrinks to fit */
+  body.display.fit[data-phase="leaderboard"] main, body.display.fit[data-phase="gameover"] main { --fs: 1; max-width: 1000px; overflow: hidden; }
+  body.display .lb li { font-size: calc(clamp(16px, 3.2vh, 28px) * var(--fs)); padding: calc(clamp(6px, 1.4vh, 16px) * var(--fs)) 22px; margin-bottom: calc(clamp(4px, .8vh, 8px) * var(--fs)); animation: none; }
+  body.display.fit main > .card { margin-bottom: 12px; }
+  body.display .winner { font-size: clamp(28px, 6vh, 48px); }
 }
 
 .credit { text-align: center; font-size: 12px; color: var(--floral); opacity: .55; padding: 0 16px 24px; }
 .musicBtn { margin-right: 12px; background: rgba(255,248,240,.12); color: var(--floral); font-family: "Nunito", sans-serif; font-weight: 700; }
+

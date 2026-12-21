@@ -274,7 +274,7 @@ function votingScreen() {
     </div>
     <div class="card">
       <h2>${state.spectating ? 'Players are voting...' : voted ? 'Vote locked in! (tap another to change)' : 'Vote for your favorite!'}</h2>
-      <div class="choices">${state.entries
+      <div class="choices${state.entries.length > 5 ? ' many' : ''}">${state.entries
         .map(
           (e) => `<button class="choice ${state.myVote === e.id ? 'picked' : ''} ${e.mine ? 'mine' : ''}" data-act="${state.spectating ? '' : 'vote'}" data-id="${esc(e.id)}" ${
             e.mine ? 'disabled' : ''
@@ -282,7 +282,15 @@ function votingScreen() {
         )
         .join('')}</div>
     </div>
-    <div class="card"><h3>Who's voted</h3>${playerList(true)}${leaderControls('End voting ⏭')}</div>`;
+    ${
+      state.spectating
+        ? (() => {
+            // Big screen: a one-line count leaves more room for the answers
+            const voters = state.players.filter((p) => p.connected && !p.spectating);
+            return `<div class="card"><h3>${voters.filter((p) => p.submitted).length} of ${voters.length} players have voted</h3>${leaderControls('End voting ⏭')}</div>`;
+          })()
+        : `<div class="card"><h3>Who's voted</h3>${playerList(true)}${leaderControls('End voting ⏭')}</div>`
+    }`;
 }
 
 function resultsScreen() {
@@ -296,7 +304,7 @@ function resultsScreen() {
       <h2>The votes are in!</h2>
       ${
         r.entries.length
-          ? r.entries
+          ? '<div class="resultsList' + (r.entries.length > 5 ? ' many' : '') + '">' + r.entries
               .map(
                 (e, i) => `<div class="result ${e.votes && e.votes === top ? 'top' : ''}" style="animation-delay:${i * 0.15}s">
             <div><div class="txt">${esc(e.text)}</div>
@@ -304,7 +312,7 @@ function resultsScreen() {
             <div class="v">${e.votes} vote${e.votes === 1 ? '' : 's'}${e.points ? `<small>+${e.points}</small>` : ''}</div>
           </div>`
               )
-              .join('')
+              .join('') + '</div>'
           : '<p class="muted">Nobody submitted a caption this round!</p>'
       }
       ${leaderControls('Show leaderboard ⏭')}
@@ -368,6 +376,22 @@ document.addEventListener('click', (e) => {
   updateMusic();
 });
 
+// Shrink the right-hand column's text until every answer fits on the host screen
+function fitSide() {
+  const side =
+    document.querySelector('body.split .side') ||
+    document.querySelector('body.fit[data-phase="leaderboard"] main, body.fit[data-phase="gameover"] main');
+  if (!side) return;
+  let fs = 1;
+  side.style.setProperty('--fs', fs);
+  while (side.scrollHeight > side.clientHeight + 1 && fs > 0.45) {
+    fs -= 0.05;
+    side.style.setProperty('--fs', fs);
+  }
+}
+window.addEventListener('resize', fitSide);
+if (document.fonts) document.fonts.ready.then(fitSide);
+
 let lastShowKey = null;
 function render() {
   updateMusic();
@@ -401,6 +425,19 @@ function render() {
     const newPhase = document.body.dataset.phase !== state.phase;
     $app.innerHTML = screens[state.phase]();
     document.body.dataset.phase = state.phase;
+    // Big-screen host display: fit everything in one window
+    const display = !!state.spectating;
+    const split = display && ['caption', 'voting', 'results'].includes(state.phase);
+    document.body.classList.toggle('fit', display && state.phase !== 'lobby');
+    document.body.classList.toggle('split', split);
+    if (split) {
+      // Picture card on the left; gather the rest into one right-hand column
+      const side = document.createElement('div');
+      side.className = 'side';
+      [...$app.children].slice(1).forEach((el) => side.appendChild(el));
+      $app.appendChild(side);
+    }
+    fitSide();
     if (newPhase) window.scrollTo(0, 0); // start each new screen at the top
   }
 
