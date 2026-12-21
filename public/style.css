@@ -119,22 +119,22 @@ input, select { font-family: inherit; }
 .choice { font-family: "Nunito", sans-serif; font-weight: 800; }
 
 /* Caption spotlight: each caption gets its own moment */
-.spotlight { background: var(--indigo); color: var(--floral); border-radius: 22px; padding: 22px; margin-bottom: 16px;
-  box-shadow: 0 0 0 3px var(--apricot), 0 20px 60px rgba(0,0,0,.55); text-align: center; animation: pop .4s ease-out; }
-.spotlight .roundLabel { color: var(--apricot); }
-.spotlight .count { font-family: var(--display); color: var(--apricot); font-size: 20px; }
-.spotlight .picture { max-height: 30vh; margin: 12px auto 0; background: rgba(255,255,255,.06); }
+.spotlight { background: var(--floral); color: var(--shadow); border-radius: 22px; padding: 22px; margin-bottom: 16px;
+  box-shadow: 0 0 0 4px var(--oxblood), 0 0 0 9px var(--apricot), 0 20px 60px rgba(0,0,0,.55); text-align: center; animation: pop .4s ease-out; }
+.spotlight .roundLabel { color: var(--oxblood); }
+.spotlight .count { font-family: var(--display); color: var(--oxblood); font-size: 20px; }
+.spotlight .picture { max-height: 30vh; margin: 12px auto 0; background: var(--card2); }
 .spotCaption { font-family: var(--display); font-size: clamp(38px, 9vw, 62px); line-height: 1.15; padding: 28px 6px 22px; }
-.spotCaption .me { display: block; color: var(--apricot); font-size: .6em; margin-bottom: 6px; animation: pop .4s ease-out both; }
+.spotCaption .me { display: block; color: var(--oxblood); font-size: .6em; margin-bottom: 6px; animation: pop .4s ease-out both; }
 .spotCaption .w { display: inline-block; opacity: 0; animation: wordIn .35s cubic-bezier(.2,1.6,.4,1) forwards; }
 @keyframes wordIn { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: 1; transform: none; } }
-.progress { height: 6px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
-.progress div { height: 100%; width: 100%; background: var(--apricot); transform-origin: left; animation: drain linear forwards; }
+.progress { height: 6px; border-radius: 6px; background: var(--card2); overflow: hidden; }
+.progress div { height: 100%; width: 100%; background: var(--oxblood); transform-origin: left; animation: drain linear forwards; }
 @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.spotlight .skipBtn { margin-top: 16px; background: transparent; color: var(--apricot); border: 2px solid rgba(255,207,153,.4); }
+.spotlight .skipBtn { margin-top: 16px; background: var(--apricot); color: var(--shadow); border: none; }
 .spotlight.intro { padding: 60px 22px; }
-.introTitle { font-family: var(--display); font-size: clamp(34px, 7vw, 54px); color: var(--apricot); margin: 18px 0 10px; animation: pop .5s ease-out; }
-.spotlight.intro p { color: var(--floral); opacity: .8; font-size: 18px; }
+.introTitle { font-family: var(--display); font-size: clamp(34px, 7vw, 54px); color: var(--oxblood); margin: 18px 0 10px; animation: pop .5s ease-out; }
+.spotlight.intro p { color: var(--muted); font-size: 18px; }
 
 /* Leader's picture-mode toggle */
 .segmented { display: flex; gap: 6px; background: var(--card2); padding: 5px; border-radius: 14px; margin: 6px 0 4px; }
